@@ -1,0 +1,4 @@
+*.pdx/
+poser_src/
+__pycache__/
+*.zip
