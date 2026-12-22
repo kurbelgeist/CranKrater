@@ -282,6 +282,18 @@ soak(240)
 ok(R.leg >= 4 or R.lap > 1, "a 4-minute pilot soak through pd.update reaches leg 4 (leg " .. R.leg .. ")")
 ok(offscreen == 0, "nothing is drawn entirely off screen (" .. offscreen .. ")")
 
+-- "crank or A": the crank does it too, at an ordinary pace
+docked = false
+R.over, R.overT, R.overRest, R.overCrank = true, 0, nil, nil
+frames(60, 12)
+ok(mode == "play", "a hand still cranking does not skip the game-over screen")
+frames(5)
+frames(12, 12)
+ok(mode == "title", "a fresh crank turn leaves the game-over screen")
+frames(30)
+frames(10, 12)
+ok(mode == "play", "an ordinary crank turn starts the game")
+
 -- random input for 3000 frames, through every state
 math.randomseed(7)
 for i = 1, 3000 do

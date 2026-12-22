@@ -82,8 +82,9 @@ end
 function Rover.setPreset(R, p) if Rover.PRESETS[p] then R.preset = p end end
 
 local function rand(R)
-	R.rng = (R.rng * 1103515245 + 12345) % 2147483648
-	return R.rng / 2147483648
+	-- (integers only: Playdate numbers are 32-bit, and "% 2^31" makes a float there)
+	R.rng = (R.rng * 1103515245 + 12345) & 0x7fffffff
+	return (R.rng >> 7) / 16777216
 end
 
 function Rover.leg(R) return Course.legs[R.leg] end
@@ -383,7 +384,11 @@ function Rover.tick(R, inp, dt)
 	if R.over then
 		R.overT = R.overT + dt
 		-- a fresh press only (bP): B held to keep firing must not skip the screen
-		if (inp.a or inp.bP) and R.overT > 1.5 then ev(evs, "restart") end
+		-- or a third of a turn, once the hand that was driving has come to rest
+		local turn = math.abs(inp.crank or 0)
+		if turn < 0.5 then R.overRest = true
+		elseif R.overRest and R.overT > 1.5 then R.overCrank = (R.overCrank or 0) + turn end
+		if R.overT > 1.5 and (inp.a or inp.bP or (R.overCrank or 0) > 120) then ev(evs, "restart") end
 		return evs
 	end
 	if R.clear then

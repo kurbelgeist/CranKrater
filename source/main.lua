@@ -511,6 +511,7 @@ function pd.gameWillResume()
 	lastCrank = pd.getCrankPosition()
 	lastMs = pd.getCurrentTimeMilliseconds()
 end
+pd.deviceDidUnlock = pd.gameWillResume   -- unlocking does not go through resume
 
 local fireHeld = 0
 local function readInput(dt)
@@ -563,6 +564,7 @@ local function startGame()
 	camX = 80
 end
 
+local titleCrank = 0
 local function attract()
 	clearFx()
 	R = Rover.new(CRANK[save.crank], seed())
@@ -596,7 +598,10 @@ function pd.update()
 		titleT = titleT + dt
 		if inp.leftP and startLeg > 1 then startLeg = startLeg - 1 end
 		if inp.rightP and startLeg < save.reached then startLeg = startLeg + 1 end
-		if inp.a or math.abs(inp.crank) > 30 then startGame() return end
+		-- a quarter turn at any pace starts (not in the first moment: a hand
+		-- still cranking from the game-over screen must not)
+		titleCrank = titleT < 0.8 and 0 or math.max(0, titleCrank + math.abs(inp.crank) - 40 * dt)
+		if inp.a or titleCrank > 90 then titleCrank = 0; startGame() return end
 		inp = Rover.pilot(R, 1, dt)
 		if R.over or R.lap > 1 then attract() end
 	end
