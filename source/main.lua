@@ -379,7 +379,7 @@ local function drawOver()
 	text(newBest and "NEW BEST" or "GAME OVER", 200, 68, fonts.mid, "center")
 	text(string.format("%06d", R.score), 200, 98, fonts.big, "center")
 	local reached = "reached leg " .. R.leg .. (R.lap > 1 and (" lap " .. R.lap) or "")
-	text(R.overT > 2 and "crank or A" or (newBest and reached or ("best " .. save.best)), 200, 132, fonts.small, "center")
+	text(R.overT > 2 and "crank or A" or (newBest and reached or (startLeg > 1 and "a best counts from leg 1") or ("best " .. save.best)), 200, 132, fonts.small, "center")
 end
 
 -- ------------------------------------------------------------------ sound
